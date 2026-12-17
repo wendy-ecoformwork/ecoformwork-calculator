@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EcoFormwork Quantity & Cost-per-Use Calculator</title>
+<style>body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f7f5;color:#17352a}main{max-width:760px;margin:auto;padding:24px}h1{font-size:26px}.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 20px #0001}label{display:block;margin:14px 0 6px;font-weight:600}input,select{width:100%;padding:12px;border:1px solid #b9c9c0;border-radius:10px;font-size:16px;box-sizing:border-box}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.grid{grid-template-columns:1fr}}button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:12px;background:#176b4d;color:#fff;font-size:17px;font-weight:700}.out{margin-top:20px;background:#eaf4ee;border-radius:12px;padding:16px;line-height:1.75}.small{font-size:13px;color:#557}.cta{display:block;text-align:center;margin-top:16px;background:#25d366;color:#063;padding:13px;border-radius:12px;font-weight:700;text-decoration:none}</style></head>
+<body><main><h1>EcoFormwork Quantity &amp; Cost-per-Use Calculator</h1>
+<p>Reusable plastic formwork · PP + long fiber · 65 mm · 20 kg/m² · reusable over 200 times</p>
+<div class="card">
+<div class="grid">
+<div><label>Wall length (m)</label><input id="len" type="number" value="20" min="0" step="any"></div>
+<div><label>Wall height (m)</label><input id="h" type="number" value="3" min="0" step="any"></div>
+<div><label>Wall thickness (mm)</label><input id="t" type="number" value="200" min="0" step="any"></div>
+<div><label>Number of identical walls</label><input id="n" type="number" value="1" min="1" step="1"></div>
+<div><label>Panel size (for area-equivalent count)</label><select id="size"></select></div>
+<div><label>Number of reuses</label><input id="reuse" type="number" value="200" min="1" step="1"></div>
+</div>
+<button onclick="calc()">Calculate</button>
+<div class="out" id="out"></div>
+<p class="small">Estimate for budgeting only. Panel counts are area equivalents — a real order mixes panel sizes to fit your structure, and exact quantities come from the panel layout drawing we prepare on your project detailed sizes. Panel price $26.15/m², minimum order one 20 ft container of about 380 m², excluding accessories, freight and insurance. Cost per use = panel price ÷ reuses.</p>
+<a class="cta" href="https://wa.me/8613437133507">Send project detailed sizes on WhatsApp</a>
+</div></main>
+<script>
+const sizes=[[1500,1000],[1500,600],[1500,500],[1500,400],[1500,300],[1200,1000],[1200,900],[1200,800],[1200,700],[1200,600],[1200,500],[1200,400],[1200,300],[1200,200],[1200,150],[1200,100]];
+const sel=document.getElementById('size');
+sizes.forEach(s=>{let o=document.createElement('option');o.value=s[0]*s[1]/1e6;o.textContent=s[0]+' × '+s[1]+' mm';sel.appendChild(o)});
+sel.selectedIndex=5;
+const fmt=(x,d=0)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+function calc(){
+ const L=+len.value,H=+h.value,T=+t.value,N=Math.max(1,+n.value),R=Math.max(1,+reuse.value),panel=+sel.value;
+ const A=L*H*2*N, price=26.15, total=A*price, per=price/R;
+ out.innerHTML=
+ `<b>Formwork contact area:</b> ${fmt(A,1)} m² (both wall faces)<br>`+
+ `<b>Panel area needed:</b> ${fmt(A,1)} m² ≈ ${fmt(Math.ceil(A/panel))} panels of the selected size (area equivalent)<br>`+
+ `<b>Tie rods:</b> ${fmt(A*4)} pcs · length ${fmt(T+450)} mm (wall thickness + 450 mm)<br>`+
+ `<b>Wall props (estimate):</b> ${fmt(Math.ceil(L*N))} pcs (one per metre)<br>`+
+ `<b>Panel weight:</b> ${fmt(A*20)} kg<br>`+
+ `<b>Panel amount:</b> $${fmt(total,2)} (panels only)<br>`+
+ `<b>Share of one 20 ft container (~380 m²):</b> ${fmt(A/380*100,1)}%${A<380?' — minimum order remains one container, about $9,937 in panels':''}<br>`+
+ `<b>Cost per use:</b> $${per.toFixed(3)} / m² · this wall per pour: $${fmt(A*per,2)} in panel cost`;
+}
+calc();
+</script></body></html>
